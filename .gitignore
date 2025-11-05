@@ -1,0 +1,4 @@
+/venv
+.env
+datos/crudo/transacciones_legitimas_crudo.json
+datos/crudo/transacciones_maliciosas_crudo.json

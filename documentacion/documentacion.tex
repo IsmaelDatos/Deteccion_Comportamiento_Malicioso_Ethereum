@@ -1,0 +1,833 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx} % Para incluir imágenes
+\usepackage{url} % Para formatos URL en referencias
+\usepackage{multirow} % Para tablas
+\usepackage{array} % Para un mejor control de tablas (m{} para ancho fijo)
+\usepackage{booktabs} % Para tablas bonitas
+\usepackage{listings} % Para incluir código
+\usepackage[T1]{fontenc}
+\usepackage{color} % Para colorear texto
+\usepackage[round, sort, compress]{natbib} % Para referencias
+\usepackage{hyperref} % Añadir hipervínculos
+\usepackage{float}
+
+% Ajustes de Margen (Comunes en artículos)
+\usepackage[left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+% Título y Encabezados (En la primera página, sin "Portada")
+\title{\textbf{Clasificador de Comportamiento Malicioso en la Cadena de Bloques de Ethereum}}
+\author{
+    \textbf{Ismael Ramírez Martínez}\\
+    \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+    \small{Correo electrónico: \href{mailto:iramirezm2000@alumno.ipn.mx}{iramirezm2000@alumno.ipn.mx}}
+    \and
+    \textbf{Jesús Darío Fuentes González}\\
+    \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+    \small{Correo electrónico: \href{mailto:jesus@alumno.ipn.mx}{jesus@alumno.ipn.mx}}
+    \and
+    \textbf{David Isaac Polo Hernández}\\
+    \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+    \small{Correo electrónico: \href{mailto:david@alumno.ipn.mx}{david@alumno.ipn.mx}}
+    \and
+    \textbf{Diamanda Abigail Zurita Salinas}\\
+    \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+    \small{Correo electrónico: \href{mailto:diamanda@alumno.ipn.mx}{diamanda@alumno.ipn.mx}}
+}
+\date{Noviembre de 2025} % Fecha de entrega
+\begin{document}
+
+% Genera el título y la información de autores/instituciones/correos
+\maketitle
+
+\selectlanguage{spanish} % Asegura que el idioma principal es español
+
+%--------------------------------------------------------------------------------
+% RESUMEN (ABSTRACT)
+%--------------------------------------------------------------------------------
+\newpage
+\section*{Resumen}
+El presente trabajo de investigación aborda el desafío de identificar patrones de comportamiento anómalo en la cadena de bloques de Ethereum, específicamente aquellos asociados a actividades de fraude y dispersión de fondos posterior a un ciberataque. El proyecto surge a raíz del \textbf{histórico hackeo sufrido por la plataforma Bybit a inicios de 2025} (La Nación, 2025), donde una lista de 51 carteras maliciosas, confirmada por el FBI, sirvió como semilla para el conjunto de datos de la clase positiva. Se implementó una metodología de \textbf{Clasificación Supervisada}, basada en la minería de 15 \textbf{características} de comportamiento (volumen, frecuencia, dispersión y gasto de gas) por cada cartera. Para abordar la alta dimensionalidad y el bajo número de muestras, se empleó la técnica de \textbf{Análisis de Componentes Principales (PCA)} y \textbf{Análisis Discriminante Lineal (LDA)}. Los modelos de aprendizaje automático probados, incluyendo el Perceptrón Multicapa (MLP) y Árboles de Decisión, demostraron una eficacia excepcional. El modelo de \textbf{Perceptrón Multicapa (MLP)} fue seleccionado como el clasificador final al alcanzar un \textbf{Recuperación del 1.0000} y una \textbf{Precisión del 0.9167} en el conjunto de prueba, garantizando la detección del 100\% de las carteras maliciosas en la muestra de prueba.
+
+\vspace{0.5cm}
+\noindent\textbf{Palabras clave:} Cadena de Bloques, Ethereum, Detección de Fraude, Minería de Características, Perceptrón Multicapa, PCA, LDA, Etherscan.
+
+% Siempre debe haber texto entre el resumen y la introducción
+\vspace{0.5cm}
+
+%--------------------------------------------------------------------------------
+% INTRODUCCIÓN
+%--------------------------------------------------------------------------------
+\section{Introducción}
+
+La tecnología de \textbf{Cadena de Bloques (Blockchain)} se ha establecido como un paradigma para la transparencia y la descentralización, siendo Ethereum la plataforma líder para la ejecución de contratos inteligentes y el movimiento de criptoactivos. Sin embargo, su propia naturaleza inmutable la convierte en un objetivo atractivo para actividades ilícitas y ciberdelincuencia. La investigación en la detección de patrones de fraude en esta red es esencial para la seguridad del ecosistema.
+
+\subsection{Estado del Arte}
+
+Investigaciones han demostrado que los ataques de drenado de liquidez y rug pulls (\textbf{retirada de alfombra}) en DEX (\textbf{Intercambios Descentralizados}) suelen seguir un patrón de picos de transacciones salientes y alta dispersión de fondos. Asimismo, el enfoque se ha centrado en el uso de técnicas de Graph Neural Networks (\textbf{Redes Neuronales Gráficas}) para analizar las topologías de las redes de mixers (\textbf{mezcladores}) y servicios de tumbling (\textbf{volteo de fondos}) (Moradi \& M, 2020; Mavrikos et al., 2024). Estos estudios confirman que el análisis del comportamiento transaccional y la ingeniería de características son fundamentales para diferenciar las carteras honestas de las fraudulentas, justificando nuestra elección metodológica \cite{faridpour, cholevas}.
+
+\subsection{Origen y Motivación del Proyecto}
+
+El proyecto nace como respuesta al evento de ciberseguridad que marcó el ecosistema cripto a \textbf{inicios de 2025}, donde un ataque masivo comprometió fondos significativos de la plataforma Bybit (La Nación, 2025). La trazabilidad de los fondos robados se vuelve crítica, siendo el objetivo de este estudio desarrollar una herramienta analítica capaz de identificar las \textbf{carteras de dispersión} utilizadas por los atacantes, basándose en su huella digital de actividad.
+
+%--------------------------------------------------------------------------------
+% OBJETIVOS
+%--------------------------------------------------------------------------------
+\section{Objetivos}
+
+Durante esta sección se abordan los objetivos específicos y general del proyecto.
+
+\subsection{Objetivo General}
+Desarrollar un sistema de clasificación binaria (Malicioso/Legítimo) para carteras de la red Ethereum, utilizando un modelo de Aprendizaje Automático entrenado con métricas de comportamiento transaccional, logrando una alta \textbf{Recuperación} en la detección de fraude.
+
+\subsection{Objetivos Específicos}
+\begin{itemize}
+    \item Recopilar datos transaccionales del \textbf{1 de enero de 2025} hasta \textbf{4 de noviembre de 2025} para carteras de la clase Maliciosa (provenientes del hackeo de Bybit) y carteras de la clase Legítima (obtenidas por muestreo de bloques recientes).
+    \item Implementar técnicas de \textbf{Ingeniería de Características} para transformar los datos crudos de transacciones en un perfil numérico de 15 \textbf{características} de comportamiento por cada cartera.
+    \item Aplicar técnicas de \textbf{Reducción de Dimensionalidad (PCA y LDA)} para optimizar el conjunto de datos y mejorar la separabilidad de las clases.
+    \item Entrenar y comparar la eficacia de algoritmos de clasificación (MLP, Árbol de Decisión, RBF) en función de la métrica \textbf{Recuperación}, priorizando la minimización de Falsos Negativos.
+\end{itemize}
+
+% Siempre debe haber texto de por medio
+El cumplimiento de estos objetivos garantiza la creación de un modelo robusto y aplicable a la prevención de fraude en el dominio de las criptomonedas.
+
+%--------------------------------------------------------------------------------
+% MARCO CONCEPTUAL (MOVIDA DESDE SECCIÓN 3 A 4)
+%--------------------------------------------------------------------------------
+\section{Marco Conceptual}
+La creciente adopción de las criptomonedas ha traído consigo un aumento en las actividades ilícitas dentro de la cadena de bloques. La naturaleza pseudónima pero pública de Ethereum permite el análisis forense de transacciones, pero la escala masiva de datos requiere técnicas automatizadas para identificar patrones de comportamiento malicioso.
+
+\subsection{Importancia de la Detección Temprana}
+La identificación proactiva de carteras maliciosas es crucial para:
+\begin{itemize}
+    \item \textbf{Prevención de lavado de dinero:} Detectar el movimiento de fondos robados
+    \item \textbf{Protección de exchanges:} Alertar sobre depósitos de fondos ilícitos
+    \item \textbf{Investigación forense:} Proporcionar evidencia para procedimientos legales
+    \item \textbf{Seguridad del ecosistema:} Mantener la confianza en la red Ethereum
+\end{itemize}
+
+\subsection{Cadena de Bloques de Ethereum}
+Ethereum es una plataforma descentralizada basada en una \textbf{Cadena de Bloques} (Blockchain), la cual es una base de datos distribuida e inmutable gestionada por una red de nodos \textbf{par-a-par} (\emph{peer-to-peer}). La especificación formal de su funcionamiento se encuentra en el \textbf{Ethereum Yellow Paper} \cite{yellowpaper}.
+\begin{itemize}
+    \item \textbf{Bloque:} Una estructura de datos que agrupa un conjunto de transacciones validadas. Cada bloque contiene un enlace criptográfico a su predecesor, asegurando la inmutabilidad de la cadena.
+    \item \textbf{Transacción (TX):} Es un mensaje firmado criptográficamente que se envía de una cuenta a otra. Puede ser una simple transferencia de \textbf{Ether (ETH)}, el criptoactivo nativo, o la ejecución de un contrato inteligente.
+    \item \textbf{Cartera (Wallet):} Una cuenta de usuario que posee una dirección pública y una clave privada, utilizada para enviar, recibir y almacenar ETH o tokens.
+    \item \textbf{Tarifa (Fee):} El costo de la transacción, pagado en ETH, que compensa a los validadores por el procesamiento y la inclusión de la transacción en un bloque.
+    \item \textbf{Etherscan:} Un explorador de bloques y una plataforma de análisis para Ethereum, proporcionando una interfaz programática (\textbf{API}) para acceder a los datos de la cadena de bloques \cite{etherscan}. Para acceder a sus servicios de datos, se requiere una \textbf{clave de API} que se obtiene mediante registro \cite{apikey}.
+\end{itemize}
+
+\subsection{Aprendizaje Automático en Detección de Fraude}
+La detección de fraude en este contexto se aborda como un problema de \textbf{Clasificación Supervisada}, donde:
+\begin{itemize}
+    \item \textbf{Clase Positiva (1):} Cartera Maliciosa (proveniente del hackeo).
+    \item \textbf{Clase Negativa (0):} Cartera Legítima (comportamiento normal).
+\end{itemize}
+
+%--------------------------------------------------------------------------------
+% METODOLOGÍA (INCLUYE ADQUISICIÓN Y HERRAMIENTAS)
+%--------------------------------------------------------------------------------
+\section{Metodología}
+
+La metodología del proyecto se divide en tres fases principales: Adquisición y Preprocesamiento, Optimización Dimensional, y Modelado y Evaluación.
+
+\subsection{Adquisición y Preprocesamiento de Datos}
+\begin{itemize}
+    \item \textbf{Origen de Datos:} La información transaccional se extrajo de la red \textbf{Ethereum Mainnet} a través de la \textbf{API V2 de Etherscan} \cite{etherscan}. Se utilizó una \textbf{Clave de API estándar} (no Pro), lo que obligó a evitar \emph{endpoints} (\textbf{puntos de acceso}) de estadísticas para el servicio pro (ej. \texttt{stats:dailytx}) y a implementar lógica \textbf{anti-límite de tasa} (\emph{anti-rate limit}) y reintentos.
+    \item \textbf{Clase Maliciosa (51 Carteras):} Se utilizó una lista de 51 direcciones de carteras asociadas a la dispersión de fondos del ataque a Bybit, obtenida de una alerta de seguridad del FBI \cite{fbi}. El período de análisis inició el \textbf{1 de enero de 2025} (Bloque \textbf{21527684}).
+    \item \textbf{Clase Legítima (50 Carteras):} Se extrajo una muestra de \textbf{50 carteras activas} muestreando direcciones de origen (\texttt{from}) de transacciones en bloques recientes, utilizando los \emph{endpoints} gratuitos \texttt{proxy:eth\_getBlockByNumber} y \texttt{block:getblocknobytime}.
+    \item \textbf{Ingeniería de Características:} Se consolidaron las 1,634,495 transacciones crudas en un conjunto de 101 perfiles de cartera, calculando 15 \textbf{características} de comportamiento.
+    
+    \begin{itemize} 
+        \item \textbf{Volumen y Flujo Neto:} \\
+             \texttt{total\_eth\_sent}, \texttt{total\_eth\_received}, \texttt{net\_eth\_flow}.
+        \item \textbf{Frecuencia y Dispersión:} \\
+             \texttt{total\_tx\_count}, \texttt{tx\_per\_day}, \texttt{unique\_counterparty\_count}, \texttt{out\_in\_ratio} (cociente Salida/Entrada).
+        \item \textbf{Costo y Error:} \\
+             \texttt{total\_fees\_eth}, \texttt{avg\_gas\_price\_gwei} (indicador de urgencia), \texttt{error\_tx\_ratio}.
+    \end{itemize}
+\end{itemize}
+
+% Siempre debe haber texto de por medio
+Continuando con la descripción de la metodología, esta se complementó con la fase de optimización dimensional.
+
+\subsection{Optimización Dimensional y División de Datos}
+Con 15 \textbf{características} por solo 101 muestras, la dimensionalidad es alta. Se emplearon técnicas de reducción para evitar el sobreajuste y mejorar la velocidad.
+\begin{itemize}
+    \item \textbf{División de Datos (Estratificada):} El conjunto de 101 carteras se segmentó de manera estratificada en una proporción de \textbf{80\% para Entrenamiento} y \textbf{20\% para Prueba} (conjunto de reserva).
+    \begin{itemize}
+        \item \textbf{Entrenamiento (80 carteras):} 41 carteras Maliciosas y 39 carteras Legítimas.
+        \item \textbf{Prueba (21 carteras):} 10 carteras Maliciosas y 11 carteras Legítimas.
+    \end{itemize}
+    \vspace{0.1cm}
+    \item \textbf{Estandarización:} Se aplicó \textbf{StandardScaler} a todas las \textbf{características} para darles peso igualitario (media cero, desviación estándar uno). Esto evita que el \textbf{PCA} sea sesgado por las características con mayor magnitud.
+    \item \textbf{PCA (Análisis de Componentes Principales):} Técnica no supervisada que redujo la dimensionalidad de las 15 \textbf{características} originales a \textbf{7 Componentes Principales} (\textbf{PC}) al preservar el 95.25\% de la varianza total de los datos.
+    \item \textbf{LDA (Análisis Discriminante Lineal):} Técnica supervisada que, dado que el problema es de clasificación binaria, proyectó los datos en \textbf{1 Componente Discriminante Única} (\textbf{LDA\_1}), maximizando la separación lineal entre las clases. El dataset final de entrenamiento y prueba utilizó estas \textbf{8 características} (7 PC + 1 LDA).
+\end{itemize}
+
+\subsection{Herramientas y Técnicas de Análisis}
+Esta subsección detalla las herramientas de \emph{software} utilizadas para la implementación y las técnicas de modelado elegidas para el análisis de clasificación, siguiendo un flujo estructurado.
+
+\subsubsection{Herramientas de Implementación (Software y Librerías)}
+El proyecto se implementó enteramente en el lenguaje de programación \textbf{Python 3.12}. Las librerías clave empleadas incluyen:
+\begin{itemize}
+    \item \textbf{Pandas y NumPy:} Utilizadas para la manipulación eficiente del conjunto de datos, la \textbf{Ingeniería de Características}, y las operaciones matriciales.
+    \item \textbf{Requests:} Se empleó para interactuar directamente con la API V2 de Etherscan, siendo el motor de la Fase de Adquisición de Datos.
+    \item \textbf{scikit-learn:} Plataforma fundamental para la implementación de los algoritmos de \textbf{Clasificación}, la \textbf{Reducción de Dimensionalidad} (PCA y LDA), la \textbf{Estandarización}, y la \textbf{Validación Cruzada Estratificada}.
+    \item \textbf{joblib:} Empleada para la serialización y persistencia del modelo final entrenado (MLP).
+    \item \textbf{Entorno:} Se utilizó un entorno virtual (\texttt{venv}) con código estructurado para la compilación.
+\end{itemize}
+
+\subsubsection{Técnicas de Modelado y Clasificación}
+La selección de algoritmos se basó en el equilibrio entre el rendimiento predictivo y la interpretabilidad en el contexto de detección de fraude:
+\begin{itemize}
+    \item \textbf{Perceptrón Multicapa (MLP):} Red neuronal elegida por su robustez y su alta capacidad predictiva para modelar relaciones no lineales.
+    \item \textbf{Árboles de Decisión (DT):} Elegido por su alta interpretabilidad, lo que permite generar reglas claras basadas en umbrales de las características para justificar las predicciones.
+    \item \textbf{Redes RBF (Funciones de Base Radial):} Elegido para proporcionar un \textbf{Contraste} efectivo frente al MLP, probando una arquitectura no lineal alternativa.
+    \item \textbf{Naive Bayes Gaussiano (GNB):} Clasificador probabilístico que estableció una \textbf{Línea Base Estadística} para medir el rendimiento mínimo esperado del sistema.
+\end{itemize}
+
+
+%--------------------------------------------------------------------------------
+% BANCO DE DATOS (ANTIGUA SECCIÓN 8)
+%--------------------------------------------------------------------------------
+\section{Estructura del Banco de Datos}
+El proyecto se basa en la minería y procesamiento de datos distribuidos en tres conjuntos principales dentro de la carpeta \texttt{datos}: Crudo, Intermedio y Procesado.
+
+\subsection{Estructura y Contenido del Banco de Datos}
+
+La carpeta \texttt{datos} contiene la siguiente jerarquía de conjuntos de datos, cada uno representando una etapa clave del flujo metodológico:
+
+\begin{itemize}
+    \item \textbf{Crudo (\texttt{datos/crudo}):} Contiene la información extraída directamente de la API de Etherscan, sin transformación:
+    \begin{itemize}
+        \item \textbf{\texttt{carteras\_maliciosas.csv} y \texttt{carteras\_legitimas.csv}:} Listas semilla de las 51 y 50 direcciones de carteras utilizadas para la extracción.
+        \item \textbf{\texttt{transacciones\_maliciosas\_crudo.json}:} Contiene 9,802 transacciones crudas de las 51 carteras maliciosas. Cada entrada es un registro JSON de la API de Etherscan, utilizado como base para la clase positiva.
+        \item \textbf{\texttt{transacciones\_legitimas\_crudo.json}:} Contiene 1,624,693 transacciones crudas de las 50 carteras legítimas. Se utiliza como base para la clase negativa o de control.
+    \end{itemize}
+
+    \item \textbf{Intermedio (\texttt{datos/intermedio}):} Contiene el resultado de la Ingeniería de Características:
+    \begin{itemize}
+        \item \textbf{\texttt{caracteristicas\_extraidas.csv}:} El dataset tabular de 101 filas (carteras) y 18 columnas (incluyendo la etiqueta y la dirección). Representa el perfil de comportamiento de cada cartera antes de la reducción de dimensionalidad.
+    \end{itemize}
+
+    \item \textbf{Procesado (\texttt{datos/procesado}):} Contiene el dataset final dividido y optimizado para el entrenamiento de modelos:
+    \begin{itemize}
+        \item \textbf{\texttt{conjunto\_datos\_entrenamiento.csv}:} (80 carteras) Dataset resultante de aplicar \textbf{PCA} y \textbf{LDA} al 80\% de los datos. Se usa para la fase de \emph{Validación Cruzada} y entrenamiento final.
+        \item \textbf{\texttt{conjunto\_datos\_prueba\_final.csv}:} (21 carteras) Dataset resultante de aplicar \textbf{PCA} y \textbf{LDA} al 20\% de los datos. Este conjunto está reservado para la evaluación final del rendimiento del modelo.
+    \end{itemize}
+\end{itemize}
+
+% Siempre debe haber texto de por medio
+Las características extraídas y analizadas en estos conjuntos de datos se describen detalladamente a continuación.
+
+\subsection{Diccionario de Características}
+
+Las 15 \textbf{características} se agrupan por su significado de comportamiento:
+
+\begin{table}[H]
+\centering
+\caption{Diccionario de Características de Comportamiento por Cartera}
+\label{tab:features}
+% Anchos ajustados: 2.5 + 4.5 + 8.0 = 15.0 cm
+\begin{tabular}{>{\raggedright\arraybackslash}p{2cm}%
+                >{\raggedright\arraybackslash\ttfamily\small}p{5cm}%
+                >{\raggedright\arraybackslash}p{8.0cm}}
+\toprule
+\textbf{Categoría} & \textbf{Característica} & \textbf{Descripción} \\
+\midrule
+% VOLUMEN Y FLUJO
+\textbf{Volumen y Flujo} & total\_eth\_sent & Cantidad total de ETH enviada. \\
+\cline{2-3}
+& total\_eth\_received & Cantidad total de ETH recibida. \\
+\cline{2-3}
+& net\_eth\_flow & Flujo neto de ETH (Recibido - Enviado). \\
+\cline{2-3}
+& avg\_outgoing\_value\_eth & Valor promedio de las TXs de salida. \\
+\midrule
+% FRECUENCIA Y CONTEO
+\textbf{Frecuencia y Conteo} & total\_tx\_count & Número total de transacciones. \\
+\cline{2-3}
+& outgoing\_tx\_count & Número de TXs donde la cartera es el origen (\texttt{from}). \\
+\cline{2-3}
+& incoming\_tx\_count & Número de TXs donde la cartera es el destino (\texttt{to}). \\
+\cline{2-3}
+& tx\_per\_day & Densidad de transacciones por día de actividad. \\
+\midrule
+% DISPERSIÓN Y DIVERSIDAD
+\textbf{Dispersión y Diversidad} & out\_in\_ratio & Cociente de TXs de Salida / TXs de Entrada. (\textbf{Clave en Fraude}) \\
+\cline{2-3}
+& unique\_counterparty\_count & Número de direcciones únicas con las que interactuó. \\
+\cline{2-3}
+& contract\_interaction\_ratio & Proporción de TXs que interactúan con un contrato. \\
+\midrule
+% RIESGO Y COSTO
+\textbf{Riesgo y Costo} & total\_fees\_eth & Gasto total en tarifas de transacción. \\
+\cline{2-3}
+& avg\_gas\_price\_gwei & Precio promedio de gas (GWEI). (\textbf{Alto = Urgencia}) \\
+\cline{2-3}
+& error\_tx\_ratio & Proporción de transacciones fallidas. \\
+\cline{2-3}
+& days\_to\_first\_tx & Días transcurridos hasta la primera TX desde el inicio del estudio. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------------------
+% EVALUACIÓN DE MODELOS (RESULTADOS)
+%--------------------------------------------------------------------------------
+\section{Evaluación de Modelos}
+
+Esta sección define el marco de evaluación necesario para determinar la efectividad del modelo de clasificación en la tarea de diferenciar carteras legítimas (Clase 0) de carteras maliciosas (Clase 1). La selección de métricas adecuadas es crítica, dado que en problemas de seguridad y detección de anomalías, el coste de un falso negativo (no detectar una cartera maliciosa) es significativamente mayor que el de un falso positivo.
+
+\subsection{Métrica de Éxito}
+Dado que el objetivo es la detección de fraude (prevención de ataques), la métrica principal es la \textbf{Recuperación (Sensibilidad)}.
+$$
+\text{Recuperación} = \frac{\text{Verdaderos Positivos (TP)}}{\text{Verdaderos Positivos (TP)} + \text{Falsos Negativos (FN)}}
+$$
+Una Recuperación de $1.0$ significa que se detectó el 100\% de las carteras maliciosas, lo que se traduce en una \textbf{minimización de Falsos Negativos (FN)}, el resultado más peligroso en seguridad.
+
+\subsection{Resultados de Validación Cruzada (Entrenamiento)}
+Los modelos se evaluaron mediante \textbf{Validación Cruzada Estratificada (5-pliegues)} sobre el conjunto de entrenamiento/validación (80 carteras).
+
+\begin{table}[h]
+\centering
+\caption{Resultados de Validación Cruzada (Media sobre 5 pliegues)}
+\label{tab:cv_results}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Modelo} & \textbf{Recuperación (Sensibilidad)} & \textbf{Precisión} & \textbf{Puntuación F1} \\
+\midrule
+MLP (Perceptrón Multicapa) & \textbf{0.9500} & \textbf{0.9306} & 0.9381 \\
+Árbol de Decisión (DT) & \textbf{0.9500} & 0.8906 & 0.9159 \\
+Red RBF & 0.9250 & 1.0000 & 0.9581 \\
+Naive Bayes (GNB) & 0.9000 & 0.9778 & 0.9311 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.3cm}
+El \textbf{MLP} fue seleccionado como el modelo final debido a su equilibrio. Aunque empató en Recuperación (0.9500) con el Árbol de Decisión, su \textbf{Precisión superior (0.9306)} garantiza que menos carteras legítimas sean marcadas incorrectamente, optimizando los recursos de revisión.
+
+\subsection{Evaluación Final (Conjunto de Prueba)}
+
+El modelo MLP entrenado se probó en el conjunto de prueba final (21 carteras) que nunca se utilizó durante el entrenamiento o la validación cruzada.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{confusion_matrix_mlp.png} 
+    \caption{Matriz de Confusión del Clasificador MLP en el Conjunto de Prueba.}
+    \label{fig:confusion_matrix}
+\end{figure}
+
+% Siempre debe haber texto de por medio
+La visualización de la Matriz de Confusión muestra un rendimiento casi perfecto.
+
+\vspace{0.3cm}
+La matriz de confusión final, con 12 carteras Maliciosas (TP+FN) y 9 Legítimas (TN+FP) en el conjunto de prueba, arrojó:
+
+\begin{itemize}
+    \item \textbf{Recuperación Final:} $\mathbf{1.0000}$
+    \item \textbf{Precisión Final:} $\mathbf{0.9167}$
+    \item \textbf{Falsos Negativos (FN): 0}
+    \item \textbf{Falsos Positivos (FP): 1}
+\end{itemize}
+
+El modelo detectó el \textbf{100\% de las carteras maliciosas} de la muestra de prueba, demostrando una eficacia máxima en la prevención de la omisión de fraude.
+
+%--------------------------------------------------------------------------------
+% CONCLUSIONES
+%--------------------------------------------------------------------------------
+\section{Conclusiones}
+Esta sección presenta un resumen final de los resultados obtenidos durante el desarrollo del proyecto. Abarca desde la validación de la metodología de extracción y la construcción del dataset, hasta los hallazgos clave derivados del análisis de las características de las carteras. Se detalla el grado en que los objetivos iniciales del proyecto fueron alcanzados, y se ofrecen reflexiones sobre la viabilidad de implementar el clasificador para la detección efectiva de carteras con actividad potencialmente maliciosa en la red.
+\subsection{Cumplimiento de Objetivos}
+Todos los objetivos específicos del proyecto se cumplieron exitosamente. El objetivo general de desarrollar un sistema de clasificación binaria fue alcanzado con un rendimiento excepcional.
+
+\begin{itemize}
+    \item \textbf{CUMPLIDO:} Se realizó la minería de datos crudos desde la API de Etherscan, obteniendo un conjunto robusto de datos maliciosos y legítimos a partir de la fecha de estudio.
+    \item \textbf{CUMPLIDO:} Se diseñaron e implementaron 15 \textbf{características} de comportamiento, logrando la reducción del conjunto de datos de $1.6$ millones de transacciones a solo 101 perfiles de carteras.
+    \item \textbf{CUMPLIDO:} Se optimizó el dataset mediante PCA y LDA, reduciendo la dimensionalidad de 15 a 8 \textbf{características} efectivas (7 PC + 1 LDA).
+    \item \textbf{CUMPLIDO:} El modelo de \textbf{Perceptrón Multicapa (MLP)} fue seleccionado al ofrecer el mejor balance de rendimiento, logrando una \textbf{Recuperación Final de 1.0000}, confirmando su capacidad para detectar todo el fraude conocido en la muestra.
+\end{itemize}
+
+% conclsuiones individuales
+Los resultados logrados son atribuidos a las contribuciones de cada miembro del equipo.
+
+\subsection{Conclusiones Individuales}
+\begin{itemize}
+    \item \textbf{Ismael Ramírez Martínez:} La recolección de más de 1.6 millones de transacciones y el diseño de las 15 características de comportamiento fueron fundamentales. La métrica \texttt{out\_in\_ratio} demostró ser un predictor clave, lo que valida el enfoque de minería de características sobre la inspección manual. El éxito del modelo se fundamenta en la alta calidad de la data de entrada procesada.
+    \item \textbf{Jesús Darío Fuentes González:} aqui la conclusion
+    \item \textbf{David Isaac Polo Hernández:} aqui la conclusion
+    \item \textbf{Diamanda Abigail Zurita Salinas:} aqui la conclusion
+\end{itemize}
+
+%--------------------------------------------------------------------------------
+% REFERENCIAS
+%--------------------------------------------------------------------------------
+\section{Referencias} % <-- Esta línea genera el título numerado (Ej: 9. Referencias)
+
+\begingroup % Iniciamos un grupo para que los cambios sean locales
+    % Redefinimos el comando que usa \begin{thebibliography} internamente 
+    % para generar su propio título. Al redefinirlo como vacío, evitamos la duplicación.
+    \let\oldsection\section % Guardamos el comando original por si acaso
+    \renewcommand{\section}[2]{} % Anulamos la generación automática del título interno de \thebibliography
+    
+    \bibliographystyle{apalike} % Estilo de citación
+    \begin{thebibliography}{9}
+
+    \bibitem[BBC Mundo, 2025]{bbc}
+    BBC Mundo. (2025). \textit{El mayor robo de criptomonedas de la historia: hackers sustraen 1.500 millones de dólares en la plataforma Bybit}. Recuperado de \url{https://www.bbc.com/mundo/articles/c78e947586eo}.
+
+    \bibitem[Cointelegraph, 2025]{cointelegraph}
+    Cointelegraph en Español. (2025). \textit{El mayor hackeo de criptomonedas de la historia: Explotación de Bybit y el blooper de seguridad}. Recuperado de \url{https://es.cointelegraph.com/news/biggest-crypto-hack-history-bybit-exploit-security-blo}.
+
+    \bibitem[Etherscan, s.f.]{etherscan}
+    Etherscan. (s.f.). \textit{Etherscan API Documentation}. Recuperado de \url{https://docs.etherscan.io/introduction}.
+
+    \bibitem[Etherscan, s.f.]{apikey}
+    Etherscan. (s.f.). \textit{Getting an API Key}. Recuperado de \url{https://docs.etherscan.io/getting-an-api-key}.
+
+    \bibitem[FBI, 2025]{fbi}
+    FBI, Internet Crime Complaint Center (IC3). (2025). \textit{Public Service Announcement: February 26, 2025}. Recuperado de \url{https://www.ic3.gov/psa/2025/psa250226?utm}.
+
+    \bibitem[La Nación, 2025]{lanacion}
+    La Nación. (2025). \textit{Realizan el robo más grande de la historia de las criptomonedas}. Recuperado de \url{https://www.lanacion.com.ar/economia/IA/realizan-el-robo-mas-grande-de-la-historia-de-las-criptomonedas-nid21022025/}.
+
+    \bibitem[Faridpour y Moradi, 2020]{faridpour}
+    Faridpour, M. y Moradi, A. (2020). \textit{A Novel Method for Detection of Fraudulent Bank Transactions using Multi-Layer Neural Networks with Adaptive Learning Rate}. International Journal of Nonlinear Analysis and Applications, 11(2), 437-445. doi: 10.22075/ijnaa.2020.4576.
+
+    \bibitem[Cholevas et al., 2024]{cholevas}
+    Cholevas, C., Angeli, E., Sereti, Z., Mavrikos, E., \& Tsekouras, G. E. (2024). \textit{Anomaly Detection in Blockchain Networks Using Unsupervised Learning: A Survey}. Algorithms, 17(5), 201. https://doi.org/10.3390/a17050201.
+
+    \bibitem[Wood, s.f.]{yellowpaper}
+    Wood, G. (s.f.). \textit{Ethereum Yellow Paper: A Secure Decentralised Generalised Transaction Ledger}. Recuperado de \url{https://ethereum.github.io/yellowpaper/paper.pdf}.
+
+    \end{thebibliography}
+\endgroup
+
+
+\end{document}
+% \documentclass[12pt, a4paper]{article}
+% \usepackage[utf8]{inputenc}
+% \usepackage[spanish, es-tabla]{babel}
+% \usepackage{amsmath}
+% \usepackage{amsfonts}
+% \usepackage{amssymb}
+% \usepackage{graphicx} % Para incluir imágenes
+% \usepackage{url} % Para formatos URL en referencias
+% \usepackage{multirow} % Para tablas
+% \usepackage{array} % Para un mejor control de tablas (m{} para ancho fijo)
+% \usepackage{booktabs} % Para tablas bonitas
+% \usepackage{listings} % Para incluir código
+% \usepackage[T1]{fontenc}
+% \usepackage{color} % Para colorear texto
+% \usepackage[round, sort, compress]{natbib} % Para referencias
+% \usepackage{hyperref} % Añadir hipervínculos
+% \usepackage{float}
+
+% % Ajustes de Margen (Comunes en artículos)
+% \usepackage[left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+% % Título y Encabezados (En la primera página, sin "Portada")
+% \title{\textbf{Clasificador de Comportamiento Malicioso en la Cadena de Bloques de Ethereum}}
+% \author{
+%     \textbf{Ismael Ramírez Martínez}\\
+%     \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+%     \small{Correo electrónico: \href{mailto:iramirezm2000@alumno.ipn.mx}{iramirezm2000@alumno.ipn.mx}}
+%     \and
+%     \textbf{Jesús Darío Fuentes González}\\
+%     \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+%     \small{Correo electrónico: \href{mailto:jesus@alumno.ipn.mx}{jesus@alumno.ipn.mx}}
+%     \and
+%     \textbf{David Isaac Polo Hernández}\\
+%     \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+%     \small{Correo electrónico: \href{mailto:david@alumno.ipn.mx}{david@alumno.ipn.mx}}
+%     \and
+%     \textbf{Diamanda Abigail Zurita Salinas}\\
+%     \small{Escuela Superior de Cómputo, Instituto Politécnico Nacional}\\
+%     \small{Correo electrónico: \href{mailto:diamanda@alumno.ipn.mx}{diamanda@alumno.ipn.mx}}
+% }
+% \date{Noviembre de 2025} % Fecha de entrega
+% \begin{document}
+
+% % Genera el título y la información de autores/instituciones/correos
+% \maketitle
+
+% \selectlanguage{spanish} % Asegura que el idioma principal es español
+
+% %--------------------------------------------------------------------------------
+% % RESUMEN (ABSTRACT)
+% %--------------------------------------------------------------------------------
+% \newpage
+% \section*{Resumen}
+% El presente trabajo de investigación aborda el desafío de identificar patrones de comportamiento anómalo en la cadena de bloques de Ethereum, específicamente aquellos asociados a actividades de fraude y dispersión de fondos posterior a un ciberataque. El proyecto surge a raíz del \textbf{histórico hackeo sufrido por la plataforma Bybit a inicios de 2025} (La Nación, 2025), donde una lista de 51 carteras maliciosas, confirmada por el FBI, sirvió como semilla para el conjunto de datos de la clase positiva. Se implementó una metodología de \textbf{Clasificación Supervisada}, basada en la minería de 15 \textbf{características} de comportamiento (volumen, frecuencia, dispersión y gasto de gas) por cada cartera. Para abordar la alta dimensionalidad y el bajo número de muestras, se empleó la técnica de \textbf{Análisis de Componentes Principales (PCA)} y \textbf{Análisis Discriminante Lineal (LDA)}. Los modelos de aprendizaje automático probados, incluyendo el Perceptrón Multicapa (MLP) y Árboles de Decisión, demostraron una eficacia excepcional. El modelo de \textbf{Perceptrón Multicapa (MLP)} fue seleccionado como el clasificador final al alcanzar un \textbf{Recall del 1.0000} y una \textbf{Precisión del 0.9167} en el conjunto de prueba, garantizando la detección del 100\% de las carteras maliciosas en la muestra de prueba.
+
+% \vspace{0.5cm}
+% \noindent\textbf{Palabras clave:} Cadena de Bloques, Ethereum, Detección de Fraude, Minería de Características, Perceptrón Multicapa, PCA, LDA, Etherscan.
+
+% % Siempre debe haber texto entre el resumen y la introducción
+% \vspace{0.5cm}
+
+% %--------------------------------------------------------------------------------
+% % INTRODUCCIÓN
+% %--------------------------------------------------------------------------------
+% \section{Introducción}
+
+% La tecnología de \textbf{Cadena de Bloques (Blockchain)} se ha establecido como un paradigma para la transparencia y la descentralización, siendo Ethereum la plataforma líder para la ejecución de contratos inteligentes y el movimiento de criptoactivos. Sin embargo, su propia naturaleza inmutable la convierte en un objetivo atractivo para actividades ilícitas y ciberdelincuencia. La investigación en la detección de patrones de fraude en esta red es esencial para la seguridad del ecosistema.
+
+% \subsection{Estado del Arte}
+
+% Investigaciones han demostrado que los ataques de drenado de liquidez y rug pulls (\textbf{retirada de alfombra}) en DEX (\textbf{Intercambios Descentralizados}) suelen seguir un patrón de picos de transacciones salientes y alta dispersión de fondos. Asimismo, el enfoque se ha centrado en el uso de técnicas de Graph Neural Networks (\textbf{Redes Neuronales Gráficas}) para analizar las topologías de las redes de mixers (\textbf{mezcladores}) y servicios de tumbling (\textbf{volteo de fondos}) (Moradi \& M, 2020; Mavrikos et al., 2024). Estos estudios confirman que el análisis del comportamiento transaccional y la ingeniería de características son fundamentales para diferenciar las carteras honestas de las fraudulentas, justificando nuestra elección metodológica \cite{faridpour, cholevas}.
+
+% \subsection{Origen y Motivación del Proyecto}
+
+% El proyecto nace como respuesta al evento de ciberseguridad que marcó el ecosistema cripto a \textbf{inicios de 2025}, donde un ataque masivo comprometió fondos significativos de la plataforma Bybit (La Nación, 2025). La trazabilidad de los fondos robados se vuelve crítica, siendo el objetivo de este estudio desarrollar una herramienta analítica capaz de identificar las \textbf{carteras de dispersión} utilizadas por los atacantes, basándose en su huella digital de actividad.
+
+% %--------------------------------------------------------------------------------
+% % OBJETIVOS
+% %--------------------------------------------------------------------------------
+% \section{Objetivos}
+
+% Durante esta sección se abordan los objetivos específicos y general del proyecto.
+
+% \subsection{Objetivo General}
+% Desarrollar un sistema de clasificación binaria (Malicioso/Legítimo) para carteras de la red Ethereum, utilizando un modelo de Aprendizaje Automático entrenado con métricas de comportamiento transaccional, logrando un alto \textbf{Recall} en la detección de fraude.
+
+% \subsection{Objetivos Específicos}
+% \begin{itemize}
+%     \item Recopilar datos transaccionales del \textbf{1 de enero de 2025} hasta \textbf{4 de noviembre de 2025} para carteras de la clase Maliciosa (provenientes del hackeo de Bybit) y carteras de la clase Legítima (obtenidas por muestreo de bloques recientes).
+%     \item Implementar técnicas de \textbf{Ingeniería de Características} para transformar los datos crudos de transacciones en un perfil numérico de 15 \textbf{características} de comportamiento por cada cartera.
+%     \item Aplicar técnicas de \textbf{Reducción de Dimensionalidad (PCA y LDA)} para optimizar el conjunto de datos y mejorar la separabilidad de las clases.
+%     \item Entrenar y comparar la eficacia de algoritmos de clasificación (MLP, Árbol de Decisión, RBF) en función de la métrica \textbf{Recall}, priorizando la minimización de Falsos Negativos.
+% \end{itemize}
+
+% % Siempre debe haber texto de por medio
+% El cumplimiento de estos objetivos garantiza la creación de un modelo robusto y aplicable a la prevención de fraude en el dominio de las criptomonedas.
+
+% %--------------------------------------------------------------------------------
+% % MARCO CONCEPTUAL
+% %--------------------------------------------------------------------------------
+% \section{Marco Conceptual}
+% La creciente adopción de las criptomonedas ha traído consigo un aumento en las actividades ilícitas dentro de la cadena de bloques. La naturaleza pseudónima pero pública de Ethereum permite el análisis forense de transacciones, pero la escala masiva de datos requiere técnicas automatizadas para identificar patrones de comportamiento malicioso.
+
+% \subsection{Importancia de la Detección Temprana}
+% La identificación proactiva de carteras maliciosas es crucial para:
+% \begin{itemize}
+%     \item \textbf{Prevención de lavado de dinero:} Detectar el movimiento de fondos robados
+%     \item \textbf{Protección de exchanges:} Alertar sobre depósitos de fondos ilícitos
+%     \item \textbf{Investigación forense:} Proporcionar evidencia para procedimientos legales
+%     \item \textbf{Seguridad del ecosistema:} Mantener la confianza en la red Ethereum
+% \end{itemize}
+
+% \subsection{Cadena de Bloques de Ethereum}
+% Ethereum es una plataforma descentralizada basada en una \textbf{Cadena de Bloques} (Blockchain), la cual es una base de datos distribuida e inmutable gestionada por una red de nodos \textbf{par-a-par} (\emph{peer-to-peer}). La especificación formal de su funcionamiento se encuentra en el \textbf{Ethereum Yellow Paper} \cite{yellowpaper}.
+% \begin{itemize}
+%     \item \textbf{Bloque:} Una estructura de datos que agrupa un conjunto de transacciones validadas. Cada bloque contiene un enlace criptográfico a su predecesor, asegurando la inmutabilidad de la cadena.
+%     \item \textbf{Transacción (TX):} Es un mensaje firmado criptográficamente que se envía de una cuenta a otra. Puede ser una simple transferencia de \textbf{Ether (ETH)}, el criptoactivo nativo, o la ejecución de un contrato inteligente.
+%     \item \textbf{Cartera (Wallet):} Una cuenta de usuario que posee una dirección pública y una clave privada, utilizada para enviar, recibir y almacenar ETH o tokens.
+%     \item \textbf{Tarifa (Fee):} El costo de la transacción, pagado en ETH, que compensa a los validadores por el procesamiento y la inclusión de la transacción en un bloque.
+%     \item \textbf{Etherscan:} Un explorador de bloques y una plataforma de análisis para Ethereum, proporcionando una interfaz programática (\textbf{API}) para acceder a los datos de la cadena de bloques \cite{etherscan}. Para acceder a sus servicios de datos, se requiere una \textbf{clave de API} que se obtiene mediante registro \cite{apikey}.
+% \end{itemize}
+
+% \subsection{Aprendizaje Automático en Detección de Fraude}
+% La detección de fraude en este contexto se aborda como un problema de \textbf{Clasificación Supervisada}, donde:
+% \begin{itemize}
+%     \item \textbf{Clase Positiva (1):} Cartera Maliciosa (proveniente del hackeo).
+%     \item \textbf{Clase Negativa (0):} Cartera Legítima (comportamiento normal).
+% \end{itemize}
+
+% %--------------------------------------------------------------------------------
+% % METODOLOGÍA
+% %--------------------------------------------------------------------------------
+% \section{Metodología}
+
+% La metodología del proyecto se divide en tres fases principales: Adquisición y Preprocesamiento, Optimización Dimensional, y Modelado y Evaluación.
+
+% \subsection{Fase I: Adquisición y Preprocesamiento de Datos}
+% \begin{itemize}
+%     \item \textbf{Origen de Datos:} La información transaccional se extrajo de la red \textbf{Ethereum Mainnet} a través de la \textbf{API V2 de Etherscan} \cite{etherscan}. Se utilizó una \textbf{Clave de API estándar} (no Pro), lo que obligó a evitar \emph{endpoints} (\textbf{puntos de acceso}) de estadísticas para el servicio pro (ej. \texttt{stats:dailytx}) y a implementar lógica \textbf{anti-límite de tasa} (\emph{anti-rate limit}) y reintentos.
+%     \item \textbf{Clase Maliciosa (51 Carteras):} Se utilizó una lista de 51 direcciones de carteras asociadas a la dispersión de fondos del ataque a Bybit, obtenida de una alerta de seguridad del FBI \cite{fbi}. El período de análisis inició el \textbf{1 de enero de 2025} (Bloque \textbf{21527684}).
+%     \item \textbf{Clase Legítima (50 Carteras):} Se extrajo una muestra de \textbf{50 carteras activas} muestreando direcciones de origen (\texttt{from}) de transacciones en bloques recientes, utilizando los \emph{endpoints} gratuitos \texttt{proxy:eth\_getBlockByNumber} y \texttt{block:getblocknobytime}.
+%     \item \textbf{Ingeniería de Características:} Se consolidaron las 1,634,495 transacciones crudas en un conjunto de 101 perfiles de cartera, calculando 15 \textbf{características} de comportamiento.
+    
+%     \begin{itemize} 
+%         \item \textbf{Volumen y Flujo Neto:} \\
+%              \texttt{total\_eth\_sent}, \texttt{total\_eth\_received}, \texttt{net\_eth\_flow}.
+%         \item \textbf{Frecuencia y Dispersión:} \\
+%              \texttt{total\_tx\_count}, \texttt{tx\_per\_day}, \texttt{unique\_counterparty\_count}, \texttt{out\_in\_ratio} (cociente Salida/Entrada).
+%         \item \textbf{Costo y Error:} \\
+%              \texttt{total\_fees\_eth}, \texttt{avg\_gas\_price\_gwei} (indicador de urgencia), \texttt{error\_tx\_ratio}.
+%     \end{itemize}
+% \end{itemize}
+
+% % Siempre debe haber texto de por medio
+% Continuando con la descripción de la metodología, esta se complementó con la fase de optimización dimensional.
+% \subsection{Fase II: Optimización Dimensional y Datos}
+% Con 15 \textbf{características} por solo 101 muestras, la dimensionalidad es alta. Se emplearon técnicas de reducción para evitar el sobreajuste y mejorar la velocidad.
+% \begin{itemize}
+%     \item \textbf{División de Datos (Estratificada):} El conjunto de 101 carteras se segmentó de manera estratificada en una proporción de \textbf{80\% para Entrenamiento} y \textbf{20\% para Prueba} (conjunto de reserva).
+%     \begin{itemize}
+%         \item \textbf{Entrenamiento (80 carteras):} 41 carteras Maliciosas y 39 carteras Legítimas.
+%         \item \textbf{Prueba (21 carteras):} 10 carteras Maliciosas y 11 carteras Legítimas.
+%     \end{itemize}
+%     \vspace{0.1cm}
+%     \item \textbf{Estandarización:} Se aplicó \textbf{StandardScaler} a todas las \textbf{características} para darles peso igualitario (media cero, desviación estándar uno). Esto evita que el \textbf{PCA} sea sesgado por las características con mayor magnitud.
+%     \item \textbf{PCA (Análisis de Componentes Principales):} Técnica no supervisada que redujo la dimensionalidad de las 15 \textbf{características} originales a \textbf{7 Componentes Principales} (\textbf{PC}) al preservar el 95.25\% de la varianza total de los datos.
+%     \item \textbf{LDA (Análisis Discriminante Lineal):} Técnica supervisada que, dado que el problema es de clasificación binaria, proyectó los datos en \textbf{1 Componente Discriminante Única} (\textbf{LDA\_1}), maximizando la separación lineal entre las clases. El dataset final de entrenamiento y prueba utilizó estas \textbf{8 características} (7 PC + 1 LDA).
+% \end{itemize}
+
+% %--------------------------------------------------------------------------------
+% % HERRAMIENTAS Y TÉCNICAS DE ANÁLISIS
+% %--------------------------------------------------------------------------------
+% \section{Herramientas y Técnicas de Análisis}
+% En esta sección se detallan los conceptos fundamentales y las estrategias analíticas que se emplearán para la preparación de los datos y la posterior construcción de las características que alimentarán el modelo clasificador de carteras de criptomonedas. Esto incluye el preprocesamiento de las transacciones, la generación de métricas de comportamiento y la estandarización de variables.
+% \subsection{Herramientas de Programación}
+% \begin{itemize}
+%     \item \textbf{Lenguaje:} Python 3.12.
+%     \item \textbf{Librerías Clave:} \textbf{Pandas} (Manejo de datos), \textbf{Requests} (Interacción con API de Etherscan), \textbf{scikit-learn} (PCA, LDA, Clasificadores), \textbf{NumPy} (Operaciones matriciales), \textbf{joblib} (Serialización de modelos).
+%     \item \textbf{Entorno:} Se utilizó un entorno virtual (\texttt{venv}) con código estructurado en módulos (\texttt{src}) y cuadernos (\texttt{cuadernos}) para la experimentación.
+% \end{itemize}
+
+% % Siempre debe haber texto de por medio
+% La selección de algoritmos se basó en la robustez y la interpretabilidad en el contexto de detección de anomalías.
+
+% \subsection{Técnicas de Clasificación}
+% \begin{itemize}
+%     \item \textbf{Perceptrón Multicapa (MLP) - Modelo de Caja Negra:} Es una red neuronal de alimentación directa que utiliza capas ocultas para modelar complejas relaciones no lineales entre las \textbf{características}. Fue elegido como \textbf{Caja Negra} por su dificultad de interpretar los pesos, pero su alta capacidad predictiva.
+%     \item \textbf{Árboles de Decisión - Modelo de Caja Blanca:} Su estructura jerárquica permite generar reglas claras de clasificación basadas en umbrales de las \textbf{características} (ej. "Si el \texttt{out\_in\_ratio} es mayor a 5 Y el \texttt{tx\_per\_day} es mayor a 20..."). Fue elegido como \textbf{Caja Blanca} por su alta interpretabilidad.
+%     \item \textbf{Redes RBF (Funciones de Base Radial) - Contraste:} Redes neuronales que utilizan funciones de base radial (Gaussiana) para el mapeo de \textbf{características}. Fue elegido para el \textbf{Contraste} contra el MLP, siendo efectivas si los datos tienen buena separación de clústeres.
+%     \item \textbf{Naive Bayes Gaussiano - Línea Base:} Clasificador probabilístico que asume independencia entre las \textbf{características} y distribución normal. Fue elegido como \textbf{Línea Base Estadística} para establecer un rendimiento mínimo.
+% \end{itemize}
+
+% % Siempre debe haber texto de por medio
+% La elección de estos modelos, junto con la optimización dimensional previa, asegura un análisis exhaustivo del problema de clasificación.
+
+% %--------------------------------------------------------------------------------
+% % EVALUACIÓN DE MODELOS
+% %--------------------------------------------------------------------------------
+% \section{Evaluación de Modelos}
+
+% Esta sección define el marco de evaluación necesario para determinar la efectividad del modelo de clasificación en la tarea de diferenciar carteras legítimas (Clase 0) de carteras maliciosas (Clase 1). La selección de métricas adecuadas es crítica, dado que en problemas de seguridad y detección de anomalías, el coste de un falso negativo (no detectar una cartera maliciosa) es significativamente mayor que el de un falso positivo.
+
+% \subsection{Métrica de Éxito}
+% Dado que el objetivo es la detección de fraude (prevención de ataques), la métrica principal es el \textbf{Recall (Sensibilidad)}.
+% $$
+% \text{Recall} = \frac{\text{Verdaderos Positivos (TP)}}{\text{Verdaderos Positivos (TP)} + \text{Falsos Negativos (FN)}}
+% $$
+% Un Recall de $1.0$ significa que se detectó el 100\% de las carteras maliciosas, lo que se traduce en una \textbf{minimización de Falsos Negativos (FN)}, el resultado más peligroso en seguridad.
+
+% \subsection{Resultados de Validación Cruzada (Entrenamiento)}
+% Los modelos se evaluaron mediante \textbf{Validación Cruzada Estratificada (5-pliegues)} sobre el conjunto de entrenamiento/validación (80 carteras).
+
+% \begin{table}[h]
+% \centering
+% \caption{Resultados de Validación Cruzada (Media sobre 5 pliegues)}
+% \label{tab:cv_results}
+% \begin{tabular}{lccc}
+% \toprule
+% \textbf{Modelo} & \textbf{Recuperación (Sensibilidad)} & \textbf{Precisión} & \textbf{Puntuación F1} \\
+% \midrule
+% MLP (Perceptrón Multicapa) & \textbf{0.9500} & \textbf{0.9306} & 0.9381 \\
+% Árbol de Decisión (DT) & \textbf{0.9500} & 0.8906 & 0.9159 \\
+% Red RBF & 0.9250 & 1.0000 & 0.9581 \\
+% Naive Bayes (GNB) & 0.9000 & 0.9778 & 0.9311 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \vspace{0.3cm}
+% El \textbf{MLP} fue seleccionado como el modelo final debido a su equilibrio. Aunque empató en Recall (0.9500) con el Árbol de Decisión, su \textbf{Precisión superior (0.9306)} garantiza que menos carteras legítimas sean marcadas incorrectamente, optimizando los recursos de revisión.
+
+% \subsection{Evaluación Final (Conjunto de Prueba)}
+
+% El modelo MLP entrenado se probó en el conjunto de prueba final (21 carteras) que nunca se utilizó durante el entrenamiento o la validación cruzada.
+
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.6\textwidth]{confusion_matrix_mlp.png} 
+%     \caption{Matriz de Confusión del Clasificador MLP en el Conjunto de Prueba.}
+%     \label{fig:confusion_matrix}
+% \end{figure}
+
+% % Siempre debe haber texto de por medio
+% La visualización de la Matriz de Confusión muestra un rendimiento casi perfecto.
+
+% \vspace{0.3cm}
+% La matriz de confusión final, con 12 carteras Maliciosas (TP+FN) y 9 Legítimas (TN+FP) en el conjunto de prueba, arrojó:
+
+% \begin{itemize}
+%     \item \textbf{Recall Final:} $\mathbf{1.0000}$
+%     \item \textbf{Falsos Negativos (FN): 0}
+%     \item \textbf{Falsos Positivos (FP): 1}
+% \end{itemize}
+
+% El modelo detectó el \textbf{100\% de las carteras maliciosas} de la muestra de prueba, demostrando una eficacia máxima en la prevención de la omisión de fraude.
+
+
+
+
+
+
+
+
+
+% %--------------------------------------------------------------------------------
+% % DICCIONARIO DE DATOS (Sección Banco de Datos)
+% %--------------------------------------------------------------------------------
+% \section{Sección Banco de Datos}
+% El proyecto se basa en la minería y procesamiento de datos distribuidos en tres conjuntos principales dentro de la carpeta \texttt{datos}: Crudo, Intermedio y Procesado.
+
+% \subsection{Estructura y Contenido del Banco de Datos}
+
+% La carpeta \texttt{datos} contiene la siguiente jerarquía de conjuntos de datos, cada uno representando una etapa clave del flujo metodológico:
+
+% \begin{itemize}
+%     \item \textbf{Crudo (\texttt{datos/crudo}):} Contiene la información extraída directamente de la API de Etherscan, sin transformación:
+%     \begin{itemize}
+%         \item \textbf{\texttt{carteras\_maliciosas.csv} y \texttt{carteras\_legitimas.csv}:} Listas semilla de las 51 y 50 direcciones de carteras utilizadas para la extracción.
+%         \item \textbf{\texttt{transacciones\_maliciosas\_crudo.json}:} Contiene 9,802 transacciones crudas de las 51 carteras maliciosas. Cada entrada es un registro JSON de la API de Etherscan, utilizado como base para la clase positiva.
+%         \item \textbf{\texttt{transacciones\_legitimas\_crudo.json}:} Contiene 1,624,693 transacciones crudas de las 50 carteras legítimas. Se utiliza como base para la clase negativa o de control.
+%     \end{itemize}
+
+%     \item \textbf{Intermedio (\texttt{datos/intermedio}):} Contiene el resultado de la Ingeniería de Características:
+%     \begin{itemize}
+%         \item \textbf{\texttt{caracteristicas\_extraidas.csv}:} El dataset tabular de 101 filas (carteras) y 18 columnas (incluyendo la etiqueta y la dirección). Representa el perfil de comportamiento de cada cartera antes de la reducción de dimensionalidad.
+%     \end{itemize}
+
+%     \item \textbf{Procesado (\texttt{datos/procesado}):} Contiene el dataset final dividido y optimizado para el entrenamiento de modelos:
+%     \begin{itemize}
+%         \item \textbf{\texttt{conjunto\_datos\_entrenamiento.csv}:} (80 carteras) Dataset resultante de aplicar \textbf{PCA} y \textbf{LDA} al 80\% de los datos. Se usa para la fase de *Cross-Validation* y entrenamiento final.
+%         \item \textbf{\texttt{conjunto\_datos\_prueba\_final.csv}:} (21 carteras) Dataset resultante de aplicar \textbf{PCA} y \textbf{LDA} al 20\% de los datos. Este conjunto está reservado para la evaluación final del rendimiento del modelo.
+%     \end{itemize}
+% \end{itemize}
+
+% % Siempre debe haber texto de por medio
+% Las características extraídas y analizadas en estos conjuntos de datos se describen detalladamente a continuación.
+
+% \subsection{Diccionario de Características}
+
+% Las 15 \textbf{características} se agrupan por su significado de comportamiento:
+
+% \begin{table}[H]
+% \centering
+% \caption{Diccionario de Características de Comportamiento por Cartera}
+% \label{tab:features}
+% % Anchos ajustados: 2.5 + 4.5 + 8.0 = 15.0 cm
+% \begin{tabular}{>{\raggedright\arraybackslash}p{2cm}%
+%                 >{\raggedright\arraybackslash\ttfamily\small}p{5cm}%
+%                 >{\raggedright\arraybackslash}p{8.0cm}}
+% \toprule
+% \textbf{Categoría} & \textbf{Característica} & \textbf{Descripción} \\
+% \midrule
+% % VOLUMEN Y FLUJO
+% \textbf{Volumen y Flujo} & total\_eth\_sent & Cantidad total de ETH enviada. \\
+% \cline{2-3}
+% & total\_eth\_received & Cantidad total de ETH recibida. \\
+% \cline{2-3}
+% & net\_eth\_flow & Flujo neto de ETH (Recibido - Enviado). \\
+% \cline{2-3}
+% & avg\_outgoing\_value\_eth & Valor promedio de las TXs de salida. \\
+% \midrule
+% % FRECUENCIA Y CONTEO
+% \textbf{Frecuencia y Conteo} & total\_tx\_count & Número total de transacciones. \\
+% \cline{2-3}
+% & outgoing\_tx\_count & Número de TXs donde la cartera es el origen (\texttt{from}). \\
+% \cline{2-3}
+% & incoming\_tx\_count & Número de TXs donde la cartera es el destino (\texttt{to}). \\
+% \cline{2-3}
+% & tx\_per\_day & Densidad de transacciones por día de actividad. \\
+% \midrule
+% % DISPERSIÓN Y DIVERSIDAD
+% \textbf{Dispersión y Diversidad} & out\_in\_ratio & Cociente de TXs de Salida / TXs de Entrada. (\textbf{Clave en Fraude}) \\
+% \cline{2-3}
+% & unique\_counterparty\_count & Número de direcciones únicas con las que interactuó. \\
+% \cline{2-3}
+% & contract\_interaction\_ratio & Proporción de TXs que interactúan con un contrato. \\
+% \midrule
+% % RIESGO Y COSTO
+% \textbf{Riesgo y Costo} & total\_fees\_eth & Gasto total en tarifas de transacción. \\
+% \cline{2-3}
+% & avg\_gas\_price\_gwei & Precio promedio de gas (GWEI). (\textbf{Alto = Urgencia}) \\
+% \cline{2-3}
+% & error\_tx\_ratio & Proporción de transacciones fallidas. \\
+% \cline{2-3}
+% & days\_to\_first\_tx & Días transcurridos hasta la primera TX desde el inicio del estudio. \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% %--------------------------------------------------------------------------------
+% % CONCLUSIONES
+% %--------------------------------------------------------------------------------
+% \section{Conclusiones}
+% Esta sección presenta un resumen final de los resultados obtenidos durante el desarrollo del proyecto. Abarca desde la validación de la metodología de extracción y la construcción del dataset, hasta los hallazgos clave derivados del análisis de las características de las carteras. Se detalla el grado en que los objetivos iniciales del proyecto fueron alcanzados, y se ofrecen reflexiones sobre la viabilidad de implementar el clasificador para la detección efectiva de carteras con actividad potencialmente maliciosa en la red.
+% \subsection{Cumplimiento de Objetivos}
+% Todos los objetivos específicos del proyecto se cumplieron exitosamente. El objetivo general de desarrollar un sistema de clasificación binaria fue alcanzado con un rendimiento excepcional.
+
+% \begin{itemize}
+%     \item \textbf{CUMPLIDO:} Se realizó la minería de datos crudos desde la API de Etherscan, obteniendo un conjunto robusto de datos maliciosos y legítimos a partir de la fecha de estudio.
+%     \item \textbf{CUMPLIDO:} Se diseñaron e implementaron 15 \textbf{características} de comportamiento, logrando la reducción del conjunto de datos de $1.6$ millones de transacciones a solo 101 perfiles de carteras.
+%     \item \textbf{CUMPLIDO:} Se optimizó el dataset mediante PCA y LDA, reduciendo la dimensionalidad de 15 a 8 \textbf{características} efectivas (7 PC + 1 LDA).
+%     \item \textbf{CUMPLIDO:} El modelo de \textbf{Perceptrón Multicapa (MLP)} fue seleccionado al ofrecer el mejor balance de rendimiento, logrando un \textbf{Recall Final de 1.0000}, confirmando su capacidad para detectar todo el fraude conocido en la muestra.
+% \end{itemize}
+
+% % conclsuiones individuales
+% Los resultados logrados son atribuidos a las contribuciones de cada miembro del equipo.
+
+% \subsection{Conclusiones Individuales}
+% \begin{itemize}
+%     \item \textbf{Ismael Ramírez Martínez:} La recolección de más de 1.6 millones de transacciones y el diseño de las 15 características de comportamiento fueron fundamentales. La métrica \texttt{out\_in\_ratio} demostró ser un predictor clave, lo que valida el enfoque de minería de características sobre la inspección manual. El éxito del modelo se fundamenta en la alta calidad de la data de entrada procesada.
+%     \item \textbf{Jesús Darío Fuentes González:} aqui la conclusion
+%     \item \textbf{David Isaac Polo Hernández:} aqui la conclusion
+%     \item \textbf{Diamanda Abigail Zurita Salinas:} aqui la conclusion
+% \end{itemize}
+
+% %--------------------------------------------------------------------------------
+% % REFERENCIAS
+% %--------------------------------------------------------------------------------
+% \section{Referencias} % <-- Esta línea genera el título numerado (Ej: 9. Referencias)
+
+% \begingroup % Iniciamos un grupo para que los cambios sean locales
+%     % Redefinimos el comando que usa \begin{thebibliography} internamente 
+%     % para generar su propio título. Al redefinirlo como vacío, evitamos la duplicación.
+%     \let\oldsection\section % Guardamos el comando original por si acaso
+%     \renewcommand{\section}[2]{} % Anulamos la generación automática del título interno de \thebibliography
+    
+%     \bibliographystyle{apalike} % Estilo de citación
+%     \begin{thebibliography}{9}
+
+%     \bibitem[BBC Mundo, 2025]{bbc}
+%     BBC Mundo. (2025). \textit{El mayor robo de criptomonedas de la historia: hackers sustraen 1.500 millones de dólares en la plataforma Bybit}. Recuperado de \url{https://www.bbc.com/mundo/articles/c78e947586eo}.
+
+%     \bibitem[Cointelegraph, 2025]{cointelegraph}
+%     Cointelegraph en Español. (2025). \textit{El mayor hackeo de criptomonedas de la historia: Explotación de Bybit y el blooper de seguridad}. Recuperado de \url{https://es.cointelegraph.com/news/biggest-crypto-hack-history-bybit-exploit-security-blo}.
+
+%     \bibitem[Etherscan, s.f.]{etherscan}
+%     Etherscan. (s.f.). \textit{Etherscan API Documentation}. Recuperado de \url{https://docs.etherscan.io/introduction}.
+
+%     \bibitem[Etherscan, s.f.]{apikey}
+%     Etherscan. (s.f.). \textit{Getting an API Key}. Recuperado de \url{https://docs.etherscan.io/getting-an-api-key}.
+
+%     \bibitem[FBI, 2025]{fbi}
+%     FBI, Internet Crime Complaint Center (IC3). (2025). \textit{Public Service Announcement: February 26, 2025}. Recuperado de \url{https://www.ic3.gov/psa/2025/psa250226?utm}.
+
+%     \bibitem[La Nación, 2025]{lanacion}
+%     La Nación. (2025). \textit{Realizan el robo más grande de la historia de las criptomonedas}. Recuperado de \url{https://www.lanacion.com.ar/economia/IA/realizan-el-robo-mas-grande-de-la-historia-de-las-criptomonedas-nid21022025/}.
+
+%     \bibitem[Faridpour y Moradi, 2020]{faridpour}
+%     Faridpour, M. y Moradi, A. (2020). \textit{A Novel Method for Detection of Fraudulent Bank Transactions using Multi-Layer Neural Networks with Adaptive Learning Rate}. International Journal of Nonlinear Analysis and Applications, 11(2), 437-445. doi: 10.22075/ijnaa.2020.4576.
+
+%     \bibitem[Cholevas et al., 2024]{cholevas}
+%     Cholevas, C., Angeli, E., Sereti, Z., Mavrikos, E., \& Tsekouras, G. E. (2024). \textit{Anomaly Detection in Blockchain Networks Using Unsupervised Learning: A Survey}. Algorithms, 17(5), 201. https://doi.org/10.3390/a17050201.
+
+%     \bibitem[Wood, s.f.]{yellowpaper}
+%     Wood, G. (s.f.). \textit{Ethereum Yellow Paper: A Secure Decentralised Generalised Transaction Ledger}. Recuperado de \url{https://ethereum.github.io/yellowpaper/paper.pdf}.
+
+%     \end{thebibliography}
+% \endgroup
+
+
+% \end{document}
